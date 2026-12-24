@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below, and cite SDPB."
 title: "SDP0: an arbitrary-precision solver for degree-zero semidefinite programs"
 type: software
+doi: 10.5281/zenodo.25601116
 authors:
   - family-names: Gümüş
     given-names: Mehmet Asım

@@ -114,7 +114,7 @@ The solver lives in [src](src/) and [include](include/). The [checker](tools/ver
 
 ## Credits and references
 
-SDP0 **0.5.0-beta.1** is specialized research software by Mehmet Asım Gümüş, Simon Metayer and Piotr Tourkine (alphabetical order). AI coding agents (Claude Code, Codex, Antigravity) wrote much of the implementation under the authors' direction. The authors selected the algorithms and validation criteria. The authors and AI agents have tested it extensively. Human code review is ongoing. To [report a discrepancy](.github/ISSUE_TEMPLATE.md), include a shareable input, commands, version and platform. [MIT license](LICENSE) · [Citation](CITATION.cff)
+SDP0 **0.5.0-beta.1** is specialized research software by Mehmet Asım Gümüş, Simon Metayer and Piotr Tourkine (alphabetical order). AI coding agents (Claude Code, Codex, Antigravity) wrote much of the implementation under the authors' direction. The authors selected the algorithms and validation criteria. The authors and AI agents have tested it extensively. Human code review is ongoing. To [report a discrepancy](.github/ISSUE_TEMPLATE.md), include a shareable input, commands, version and platform. [MIT license](LICENSE) · [Citation](CITATION.cff) · DOI [10.5281/zenodo.25601116](https://doi.org/10.5281/zenodo.25601116)
 
 Please cite SDPB as well as SDP0. We thank the SDPB authors and contributors, including David Simmons-Duffin, Walter Landry and Vasiliy Dommes. For the experimental branches and their underlying work, we credit David Simmons-Duffin, Vasiliy Dommes and Antoine Tilloy for [`sdp-points` #359](https://github.com/davidsd/sdpb/pull/359), and Antoine Tilloy, Zechuan Zheng, Vasiliy Dommes and David Simmons-Duffin for [`gpu-sdpa` #336](https://github.com/davidsd/sdpb/pull/336).
 
