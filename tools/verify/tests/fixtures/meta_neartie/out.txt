@@ -1,0 +1,2 @@
+primalObjective = 0;
+dualObjective = 0;

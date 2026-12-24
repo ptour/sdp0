@@ -1,0 +1,13 @@
+Get[FileNameJoin[{DirectoryName[$InputFileName, 2], "mathematica", "SDP0.m"}]];
+Clear[x, y];
+check[expr_, label_] := If[!TrueQ[expr], Print["Failed: ", label]; Exit[1]];
+disk = {{{1 + x, y}, {y, 1 - x}}, {{x}}, {{y}}};
+r = SDP0Solve[3 x + 4 y, {x, y}, disk];
+check[AssociationQ[r] && TrueQ[r["Bracket"]["rigorous"]], "certificate"];
+check[StringStartsQ[r["Objective"], "4.999999999999" | "5.000000000000"], "objective"];
+check[FailureQ[SDP0Solve[x, {x}, {{{1}}}, "Directory" -> r["Directory"]]], "overwrite"];
+check[FailureQ[SDP0Solve[x y, {x, y}, disk]], "nonlinear objective"];
+check[FailureQ[SDP0Solve[x, {x}, {{{1 - x^2}}}]], "nonlinear entry"];
+check[FailureQ[SDP0Solve[x, {x}, {{{1.0 - x}}}]], "machine real"];
+check[FailureQ[SDP0Solve[x, {x}, {{{1, x}, {0, 1}}}]], "asymmetry"];
+Print["Mathematica tests passed."];

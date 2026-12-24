@@ -1,0 +1,2 @@
+primalObjective = 1;
+dualObjective = 1.000000000001;

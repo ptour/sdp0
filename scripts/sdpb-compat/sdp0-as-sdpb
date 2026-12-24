@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# sdp0-as-sdpb: accepts an SDPB-style command line and runs sdp0.
+# Translates SDPB's -i <ckpt_dir> to --initialCheckpointDir <ckpt_dir> and execs sdp0.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SDP0_BIN="${SDP0_BIN:-$ROOT/build/sdp0}"
+
+if [[ ! -x "$SDP0_BIN" ]]; then
+  echo "error: sdp0 binary not found at $SDP0_BIN (set SDP0_BIN or build SDP0/build)" >&2
+  exit 2
+fi
+
+ARGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -i)
+      [[ $# -ge 2 ]] || { echo "error: missing argument for -i" >&2; exit 2; }
+      ARGS+=("--initialCheckpointDir" "$2")
+      shift 2 ;;
+    *)
+      ARGS+=("$1")
+      shift ;;
+  esac
+done
+
+exec "$SDP0_BIN" "${ARGS[@]}"

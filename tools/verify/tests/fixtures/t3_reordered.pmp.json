@@ -1,0 +1,7 @@
+{ "PositiveMatrixWithPrefactorArray" : [
+   { "polynomials" : [ [ [ [-1], [1] ] ] ], "samplePoints": [0], "prefactor" : { "constant" : 1, "base" : 1, "poles" : [ ] } },
+   { "polynomials" : [ [ [[0],[1]], [[1],[0]] ], [ [[1],[0]], [[0],[1]] ] ] },
+   { "polynomials" : [ [ [[0],[1]], [[1],[0]], [[0],[0]] ], [ [[1],[0]], [[0],[1]], [[1],[0]] ], [ [[0],[0]], [[1],[0]], [[0],[1]] ] ] }
+  ],
+  "comment" : "reordered",
+  "normalization" : [ 0, 1 ], "objective" : [ "1", "0" ] }

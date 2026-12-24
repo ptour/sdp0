@@ -1,0 +1,102 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: 1
+  OMP_NUM_THREADS: 2
+
+jobs:
+  cpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, cxx: g++, openmp: 'ON', verify: 'ON'}
+          - {os: ubuntu-24.04, cxx: clang++, openmp: 'OFF', verify: 'OFF'}
+          - {os: macos-15, cxx: clang++, openmp: 'ON', verify: 'ON'}
+    runs-on: ${{ matrix.os }}
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libgmp-dev libmpfr-dev libflint-dev libopenblas-dev
+      - if: runner.os == 'macOS'
+        run: |
+          brew install gmp mpfr flint openblas libomp
+          echo "OpenMP_ROOT=$(brew --prefix libomp)" >> "$GITHUB_ENV"
+      - name: Test the user installer from a clean checkout
+        if: matrix.cxx == 'g++'
+        run: |
+          bash tests/test_installer.sh
+          ./install.sh --check --offline --prefix "$RUNNER_TEMP/install"
+          test ! -e "$RUNNER_TEMP/install/env.sh"
+          ./install.sh --offline --jobs 2 --prefix "$RUNNER_TEMP/install"
+          source "$RUNNER_TEMP/install/env.sh"
+          test "$(command -v sdp0)" = "$RUNNER_TEMP/install/bin/sdp0"
+          echo "$RUNNER_TEMP/install/bin" >> "$GITHUB_PATH"
+      - name: Build, test and install
+        if: matrix.cxx != 'g++'
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DSDP0_ENABLE_OPENMP=${{ matrix.openmp }} -DSDP0_BUILD_VERIFIER=${{ matrix.verify }}
+          cmake --build build --parallel 3
+          ctest --test-dir build --output-on-failure
+          cmake --install build --prefix "$RUNNER_TEMP/install"
+          echo "$RUNNER_TEMP/install/bin" >> "$GITHUB_PATH"
+      - name: Check installed commands
+        run: |
+          cd "$RUNNER_TEMP"
+          sdp0 --version
+          sdp0 -i "$GITHUB_WORKSPACE/examples/interval.pmp.json" -o sample
+          grep -q 'found primal-dual optimal solution' sample/out.txt
+      - name: Benchmark and certify the three-block example
+        if: matrix.verify == 'ON'
+        run: |
+          python benchmarks/run.py examples/three_blocks.pmp.json runs/ci --bin "$RUNNER_TEMP/install/bin" --repeat 1
+          grep -q '0.707106781186547' runs/ci/results.csv
+          python examples/pairwise.py pairs.json --size 4
+          python benchmarks/run.py pairs.json runs/pairs --bin "$RUNNER_TEMP/install/bin" --repeat 1
+          grep -q '2.82842712474619' runs/pairs/results.csv
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/python/demo.py"
+          python "$GITHUB_WORKSPACE/python/test_sdp0.py"
+      - name: Independent checker build
+        if: matrix.verify == 'OFF'
+        run: |
+          cmake -S tools/verify -B checker -DCMAKE_BUILD_TYPE=Release
+          cmake --build checker --parallel 2
+          ctest --test-dir checker --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libgmp-dev libmpfr-dev libflint-dev libopenblas-dev
+      - run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - run: cmake --build build --parallel 2
+      - run: ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build --output-on-failure
+
+  cuda-compile:
+    runs-on: ubuntu-24.04
+    container: nvidia/cuda:12.8.1-devel-ubuntu24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential cmake libgmp-dev libmpfr-dev libflint-dev libopenblas-dev
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSDP0_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=80
+          cmake --build build --parallel 2
+          ctest --test-dir build -E '^cuda$' --output-on-failure

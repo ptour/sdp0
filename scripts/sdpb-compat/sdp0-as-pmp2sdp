@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# sdp0-as-pmp2sdp: accepts a pmp2sdp-style command line and runs SDP0 preprocessing.
+# Converts degree-0 pmp.json into a single compact binary <sdp_dir>/problem.sdp0
+# Row compression is optional and chosen at conversion time.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SDP0_BIN="${SDP0_BIN:-$ROOT/build/sdp0}"
+
+if [[ ! -x "$SDP0_BIN" ]]; then
+  echo "error: sdp0 binary not found at $SDP0_BIN" >&2
+  exit 2
+fi
+
+INPUT=""
+OUTPUT=""
+PREC="512"
+EXTRA_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -i|--input)
+      [[ $# -ge 2 ]] || { echo "pmp2sdp: missing argument for $1" >&2; exit 2; }
+      INPUT="$2"; shift 2 ;;
+    -o|--output)
+      [[ $# -ge 2 ]] || { echo "pmp2sdp: missing argument for $1" >&2; exit 2; }
+      OUTPUT="$2"; shift 2 ;;
+    --precision)
+      [[ $# -ge 2 ]] || { echo "pmp2sdp: missing argument for $1" >&2; exit 2; }
+      PREC="$2"; shift 2 ;;
+    --precision=*)
+      PREC="${1#*=}"; shift ;;
+    --compressMode)
+      [[ $# -ge 2 ]] || { echo "missing compression mode" >&2; exit 2; }
+      EXTRA_ARGS+=("$1" "$2"); shift 2 ;;
+    --noCompress)
+      EXTRA_ARGS+=("--noCompress"); shift ;;
+    --verbosity|--outputFormat|--procsPerNode|--procGranularity)
+      [[ $# -ge 2 ]] || { echo "pmp2sdp: missing argument for $1" >&2; exit 2; }
+      echo "warning: sdp0 pmp2sdp ignoring flag $1 $2" >&2
+      shift 2 ;;
+    -h|--help)
+      echo "SDP0 drop-in pmp2sdp shim: pmp2sdp [--precision <bits>] [--compressMode none|strict|tol] -i <pmp.json> -o <sdp_dir>"
+      exit 0 ;;
+    *)
+      echo "error: sdp0 pmp2sdp unknown flag: $1" >&2
+      exit 2 ;;
+  esac
+done
+
+if [[ -z "$PREC" || ! "$PREC" =~ ^[0-9]+$ || "$PREC" -le 0 ]]; then
+  echo "error: pmp2sdp --precision must be a positive integer (got '$PREC')" >&2
+  exit 2
+fi
+if [[ -z "$INPUT" || -z "$OUTPUT" ]]; then
+  echo "error: pmp2sdp requires -i <pmp.json> and -o <sdp_dir>" >&2
+  exit 2
+fi
+if [[ ! -f "$INPUT" ]]; then
+  echo "error: pmp2sdp input file not found: $INPUT" >&2
+  exit 2
+fi
+
+mkdir -p "$OUTPUT"
+exec "$SDP0_BIN" --convert-pmp "$INPUT" "$OUTPUT/problem.sdp0" --precision "$PREC" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}

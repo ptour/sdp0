@@ -1,0 +1,6 @@
+{
+  "schema_version": 1, "sdp0_version": "fixture", "pivot_index": 1, "num_vars_raw": 2, "num_vars_free": 1,
+  "coordinate_convention": "eliminated_pivot_ascending_free", "solver_prec_bits": 512, "compressed": false,
+  "input": {"path": "fixture", "format": "pmp.json", "size_bytes": 0, "sha256": "5ef7e5f0dd508fcd5c537ad59f4c7b5f7e8253d6c8565f4e614efb3f4651be7d", "problem_structure_hash": "0", "problem_content_sha256": "0"},
+  "artifacts": {"out_txt": {"file": "out.txt", "sha256": "969ace8664f4bbc9d03955478873c3f0d781e77a1e83e72638ce5f1b66d995e6"}, "y_txt": {"file": "y.txt", "sha256": "a26a714aad37e0f554cc80ec324d6034339ace6e282355e9aae747f23e522353"}, "X_txt": {"file": "X.txt", "sha256": "f4deddaad7eb434ea2f39d5d47b0bec002197ae8f59e5ea68eeac106ef13543c"}}
+}

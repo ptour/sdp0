@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Drop-in launcher shim for SDPB workflows.
+# Consumes arbitrary multi-word MPI launcher prefixes (mpirun, srun --mpi=pmix, etc.)
+# and -n <procs> / -np <procs> / --ntasks <procs>, sets SDP0_THREADS=<procs>, and
+# execs the wrapped binary (sdp0-as-pmp2sdp, sdp0-as-sdpb, sdp0, ...).
+set -euo pipefail
+
+NP=""
+while [[ $# -gt 0 ]]; do
+  arg="$1"
+  base="$(basename -- "$arg")"
+  # Stop consuming launcher words once we reach the target executable.
+  if [[ "$base" == "pmp2sdp" || "$base" == "sdpb" || "$base" == "sdp0" || "$base" == "sdp0-as-sdpb" || "$base" == "sdp0-as-pmp2sdp" ]]; then
+    break
+  fi
+  if [[ "$arg" == "-n" || "$arg" == "-np" || "$arg" == "--ntasks" ]]; then
+    if [[ $# -lt 2 ]]; then
+      echo "sdp0-launch: missing value after $arg" >&2
+      exit 2
+    fi
+    NP="$2"
+    shift 2
+  elif [[ "$arg" == --ntasks=* || "$arg" == -n=* ]]; then
+    NP="${arg#*=}"
+    shift
+  elif [[ "$arg" == "-N" || "$arg" == "--nodes" || "$arg" == "--mpi" || "$arg" == "-x" ]]; then
+    shift 2
+  elif [[ "$arg" == --* || "$arg" == -* || "$base" == "mpirun" || "$base" == "mpiexec" || "$base" == "srun" ]]; then
+    shift
+  elif [[ -x "$arg" && ! -d "$arg" ]]; then
+    break
+  else
+    shift
+  fi
+done
+
+if [[ $# -eq 0 ]]; then
+  echo "sdp0-launch: no target command found" >&2
+  exit 2
+fi
+
+if [[ -n "$NP" ]]; then
+  export SDP0_THREADS="$NP"
+fi
+
+exec "$@"

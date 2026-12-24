@@ -1,0 +1,21 @@
+{
+  "objective": ["1", "0", "0"],
+  "normalization": ["0", "0", "1"],
+  "PositiveMatrixWithPrefactorArray": [
+    {
+      "prefactor": {"constant": "1", "base": "1", "poles": []},
+      "polynomials": [
+        [[["-1.0000000"], ["-1.0000000"], ["1.0000000"]], [["0"], ["0"], ["0"]]],
+        [[["0"], ["0"], ["0"]], [["-1.0000000"], ["-1.0000010"], ["2.0000000"]]]
+      ]
+    },
+    {
+      "prefactor": {"constant": "1", "base": "1", "poles": []},
+      "polynomials": [[[["0"], ["1"], ["2"]]]]
+    },
+    {
+      "prefactor": {"constant": "1", "base": "1", "poles": []},
+      "polynomials": [[[["0"], ["-1"], ["-1"]]]]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "SDP0: an arbitrary-precision solver for degree-zero semidefinite programs",
+  "version": "0.5.0-beta.1",
+  "upload_type": "software",
+  "description": "SDP0 solves semidefinite programs with constant polynomial blocks using a primal-dual interior-point method based on SDPB. It supports multicore CPUs and a single NVIDIA GPU, includes Python and Mathematica interfaces, and provides an independent interval-arithmetic verifier for objective bounds.",
+  "creators": [
+    {"name": "Gümüş, Mehmet Asım", "affiliation": "LAPTh, CNRS et Université Savoie Mont-Blanc", "orcid": "0000-0001-8599-5315"},
+    {"name": "Metayer, Simon", "affiliation": "SUBATECH, Nantes Université, IMT Atlantique, CNRS/IN2P3", "orcid": "0000-0002-5036-6751"},
+    {"name": "Tourkine, Piotr", "affiliation": "LAPTh, CNRS et Université Savoie Mont-Blanc", "orcid": "0000-0001-7517-6009"}
+  ],
+  "license": "mit",
+  "language": "eng",
+  "keywords": ["semidefinite programming", "arbitrary precision", "interval arithmetic", "GPU computing", "S-matrix bootstrap"],
+  "related_identifiers": [
+    {"identifier": "10.1007/JHEP06(2015)174", "relation": "references", "resource_type": "publication-article"},
+    {"identifier": "arXiv:1909.09745", "relation": "references", "resource_type": "publication-preprint"}
+  ]
+}

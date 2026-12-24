@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below, and cite SDPB."
+title: "SDP0: an arbitrary-precision solver for degree-zero semidefinite programs"
+type: software
+authors:
+  - family-names: Gümüş
+    given-names: Mehmet Asım
+    affiliation: "LAPTh, CNRS et Université Savoie Mont-Blanc"
+    orcid: "https://orcid.org/0000-0001-8599-5315"
+  - family-names: Metayer
+    given-names: Simon
+    affiliation: "SUBATECH, Nantes Université, IMT Atlantique, CNRS/IN2P3"
+    orcid: "https://orcid.org/0000-0002-5036-6751"
+  - family-names: Tourkine
+    given-names: Piotr
+    affiliation: "LAPTh, CNRS et Université Savoie Mont-Blanc"
+    orcid: "https://orcid.org/0000-0001-7517-6009"
+version: 0.5.0-beta.1
+license: MIT
+references:
+  - type: article
+    title: "A Semidefinite Program Solver for the Conformal Bootstrap"
+    authors:
+      - family-names: Simmons-Duffin
+        given-names: David
+    journal: "Journal of High Energy Physics"
+    year: 2015
+    doi: 10.1007/JHEP06(2015)174
+  - type: article
+    title: "Scaling the semidefinite program solver SDPB"
+    authors:
+      - family-names: Landry
+        given-names: Walter
+      - family-names: Simmons-Duffin
+        given-names: David
+    year: 2019
+    identifiers:
+      - type: other
+        value: "arXiv:1909.09745"

@@ -1,0 +1,10 @@
+{
+  "objective": ["0", "1"],
+  "normalization": ["1", "0"],
+  "PositiveMatrixWithPrefactorArray": [
+    {"polynomials": [
+      [[["1"], ["0"]], [["0"], ["1"]]],
+      [[["0"], ["1"]], [["1"], ["0"]]]
+    ]}
+  ]
+}
